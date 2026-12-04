@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LOL_SMASH 선수 응원 포스트잇 보드 💌</title>
+
+  <!-- Google Fonts: 귀여운 한글 폰트 (주아, 개구, 노토산스) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- 배너 폴백 함수 및 Tailwind 커스텀 테마 (모듈 로드 전 즉시 정의) -->
+  <script>
+    const BANNER_CANDIDATES = [
+      './lol_SMASH_캘라그라피_써줘_귀엽게_5279f494_2K_2.png',
+      './lol_SMASH_캘라그라피_써줘_귀엽게_5279f494_2K.png',
+      './banner.png'
+    ];
+    let bannerCandidateIdx = 0;
+
+    window.handleBannerFallback = function () {
+      const img = document.getElementById('banner-img');
+      const fallbackSvg = document.getElementById('banner-svg-fallback');
+      if (img && bannerCandidateIdx < BANNER_CANDIDATES.length - 1) {
+        bannerCandidateIdx += 1;
+        img.src = BANNER_CANDIDATES[bannerCandidateIdx];
+        return;
+      }
+      if (img) img.classList.add('hidden');
+      if (fallbackSvg) fallbackSvg.classList.remove('hidden');
+    };
+
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            creamBg: '#FFFDF7',
+            ink: '#4A3548',
+            noteLemon: '#FFF6B8',
+            notePeach: '#FFDCE5',
+            noteMint: '#D6F8E8',
+            noteLavender: '#EAE0FF',
+            noteSky: '#D8F0FF',
+            noteCream: '#FFF1D6',
+          },
+          fontFamily: {
+            jua: ['"Jua"', 'sans-serif'],
+            gaegu: ['"Gaegu"', 'cursive'],
+            noto: ['"Noto Sans KR"', 'sans-serif'],
+          },
+          boxShadow: {
+            cute: '0 4px 0 #4A3548',
+            cuteSm: '0 2px 0 #4A3548',
+            note: '0 6px 14px rgba(74, 53, 72, 0.12)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FFFDF7;
+      background-image:
+        radial-gradient(rgba(244, 165, 200, 0.25) 1.5px, transparent 1.5px),
+        radial-gradient(rgba(155, 210, 245, 0.22) 1.5px, transparent 1.5px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      color: #4A3548;
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+    }
+
+    /* 포스트잇 상단 반투명 마스킹 테이프 효과 */
+    .note-tape {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-1.5deg);
+      width: 68px;
+      height: 20px;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1.5px solid rgba(74, 53, 72, 0.18);
+      border-radius: 4px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      pointer-events: none;
+    }
+
+    /* 포스트잇 호버 효과 */
+    .postit-card {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+    }
+    .postit-card:hover {
+      transform: translateY(-4px) rotate(0deg) scale(1.02) !important;
+      box-shadow: 0 12px 24px rgba(74, 53, 72, 0.16);
+      z-index: 10;
+    }
+
+    /* 하트 팝 애니메이션 */
+    @keyframes heartPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.45); }
+      100% { transform: scale(1); }
+    }
+    .animate-heart-pop {
+      animation: heartPop 0.35s ease;
+    }
+
+    /* 스크롤바 부드럽게 */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FFFDF7;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #DFC7DA;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #C9A6C2;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ================= 관리자 전용 상단 툴바 (로그인 시 표시) ================= -->
+  <div id="admin-toolbar" class="hidden sticky top-0 z-40 bg-ink text-white border-b-2 border-pink-300 shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 text-sm sm:text-base">
+        <span class="px-2 py-0.5 rounded-lg bg-pink-400 text-ink font-bold text-xs">ADMIN</span>
+        <span>관리자 모드로 접속 중입니다</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onclick="openQueueModal()"
+          class="px-3 py-1.5 rounded-xl bg-amber-300 hover:bg-amber-200 text-ink font-bold text-xs sm:text-sm flex items-center gap-1.5 transition"
+        >
+          <span>📥 승인 대기함</span>
+          <span id="pending-count-badge" class="px-1.5 py-0.5 bg-ink text-white rounded-full text-[11px]">0건</span>
+        </button>
+        <button
+          type="button"
+          onclick="approveAllPending()"
+          class="px-3 py-1.5 rounded-xl bg-emerald-300 hover:bg-emerald-200 text-ink font-bold text-xs sm:text-sm transition"
+        >
+          ✅ 모두 승인
+        </button>
+        <button
+          type="button"
+          onclick="logoutAdmin()"
+          class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm transition"
+        >
+          🔓 로그아웃
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 메인 컨테이너 ================= -->
+  <div class="max-w-6xl w-full mx-auto px-4 pt-5 pb-16 flex-1">
+
+    <!-- ================= 헤더 & 캘리그라피 배너 ================= -->
+    <header class="bg-white/85 backdrop-blur-sm border-2 border-ink rounded-3xl shadow-cute p-4 sm:p-6 relative overflow-hidden">
+
+      <!-- 우측 상단 관리자 버튼 -->
+      <div class="flex justify-end mb-2 sm:mb-0 sm:absolute sm:top-4 sm:right-4 z-10">
+        <button
+          id="admin-toggle-btn"
+          type="button"
+          onclick="openAdminLoginModal()"
+          class="px-3 py-1.5 text-xs font-noto font-bold rounded-full border-2 border-ink/30 bg-white/90 hover:bg-pink-50 text-ink/80 transition flex items-center gap-1"
+        >
+          <span>🔐 관리자</span>
+        </button>
+      </div>
+
+      <!-- 배너 이미지 영역 -->
+      <div class="flex flex-col items-center justify-center relative pt-1 sm:pt-0">
+        <img
+          id="banner-img"
+          src="./lol_SMASH_캘라그라피_써줘_귀엽게_5279f494_2K_2.png"
+          alt="LOL_SMASH 귀여운 캘리그라피 로고"
+          class="w-full max-w-2xl max-h-64 sm:max-h-72 object-contain rounded-2xl transition-opacity duration-300"
+          onerror="handleBannerFallback()"
+        />
+
+        <!-- 로컬 이미지가 없을 때 자동으로 표시되는 파스텔 무지개 LOL_SMASH SVG -->
+        <div id="banner-svg-fallback" class="hidden w-full max-w-2xl py-2">
+          <svg viewBox="0 0 800 260" class="w-full h-auto drop-shadow-sm" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="LOL_SMASH 파스텔 캘리그라피">
+            <defs>
+              <linearGradient id="pastelGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FF9EC7" />
+                <stop offset="35%" stop-color="#FFE699" />
+                <stop offset="70%" stop-color="#A8F0D8" />
+                <stop offset="100%" stop-color="#C8B6FF" />
+              </linearGradient>
+              <linearGradient id="fireGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+                <stop offset="0%" stop-color="#FFE27A" />
+                <stop offset="60%" stop-color="#FF8DA1" />
+                <stop offset="100%" stop-color="#FF5E8E" />
+              </linearGradient>
+            </defs>
+
+            <!-- 배경 파스텔 도트 -->
+            <circle cx="95" cy="70" r="5" fill="#FF9EC7" />
+            <circle cx="155" cy="40" r="4" fill="#FFE07D" />
+            <circle cx="660" cy="42" r="5" fill="#C8B6FF" />
+            <circle cx="720" cy="190" r="4.5" fill="#A8F0D8" />
+            <circle cx="240" cy="222" r="4" fill="#A8D8FF" />
+            <circle cx="510" cy="34" r="4" fill="#FF9EC7" />
+
+            <!-- 왕관 스티커 -->
+            <g transform="translate(88, 52) rotate(-18)">
+              <path d="M5 32 L0 10 L16 20 L26 4 L36 20 L52 10 L47 32 Z" fill="#FFE07D" stroke="#4A3548" stroke-width="3.2" stroke-linejoin="round" />
+              <circle cx="0" cy="9" r="3" fill="#FF9EC7" stroke="#4A3548" stroke-width="2" />
+              <circle cx="26" cy="3" r="3" fill="#A8F0D8" stroke="#4A3548" stroke-width="2" />
+              <circle cx="52" cy="9" r="3" fill="#C8B6FF" stroke="#4A3548" stroke-width="2" />
+            </g>
+
+            <!-- 날개 하트 (상단 좌측) -->
+            <g transform="translate(178, 52) rotate(-6)">
+              <path d="M12 22 C-4 14 -6 2 8 6 C2 12 6 16 14 18" fill="#FFFFFF" stroke="#4A3548" stroke-width="2.6" stroke-linejoin="round" />
+              <path d="M44 22 C60 14 62 2 48 6 C54 12 50 16 42 18" fill="#FFFFFF" stroke="#4A3548" stroke-width="2.6" stroke-linejoin="round" />
+              <path d="M28 36 C12 24 12 10 21 10 C25 10 28 14 28 14 C28 14 31 10 35 10 C44 10 44 24 28 36 Z" fill="#FF85B3" stroke="#4A3548" stroke-width="3" stroke-linejoin="round" />
+            </g>
+
+            <!-- 게임패드 스티커 -->
+            <g transform="translate(300, 32) rotate(-12)">
+              <rect x="6" y="14" width="54" height="30" rx="14" fill="#C5C9FF" stroke="#4A3548" stroke-width="3.2" />
+              <path d="M20 24 V34 M15 29 H25" stroke="#4A3548" stroke-width="3" stroke-linecap="round" />
+              <circle cx="44" cy="25" r="2.6" fill="#FF85B3" stroke="#4A3548" stroke-width="1.6" />
+              <circle cx="50" cy="31" r="2.6" fill="#FFE07D" stroke="#4A3548" stroke-width="1.6" />
+            </g>
+
+            <!-- 불꽃 스티커 (우측 상단) -->
+            <g transform="translate(650, 44) rotate(10)">
+              <path d="M26 52 C8 52 2 38 10 24 C14 18 16 10 22 4 C24 14 32 14 34 6 C46 18 48 36 40 46 C36 50 32 52 26 52 Z" fill="url(#fireGrad)" stroke="#4A3548" stroke-width="3.2" stroke-linejoin="round" />
+              <path d="M25 46 C18 46 16 38 20 32 C23 28 28 32 30 36 C32 42 29 46 25 46 Z" fill="#FFF3A1" />
+            </g>
+
+            <!-- 메인 텍스트 그림자 레이어 -->
+            <text
+              x="404"
+              y="175"
+              text-anchor="middle"
+              font-family="'Jua', sans-serif"
+              font-size="112"
+              font-weight="900"
+              letter-spacing="4"
+              fill="#B98BBF"
+              stroke="#4A3548"
+              stroke-width="12"
+              stroke-linejoin="round"
+            >LOL_SMASH</text>
+
+            <!-- 메인 텍스트 파스텔 레이어 -->
+            <text
+              x="398"
+              y="169"
+              text-anchor="middle"
+              font-family="'Jua', sans-serif"
+              font-size="112"
+              font-weight="900"
+              letter-spacing="4"
+              fill="url(#pastelGrad1)"
+              stroke="#4A3548"
+              stroke-width="6"
+              stroke-linejoin="round"
+            >LOL_SMASH</text>
+
+            <!-- 하단 무지개 스티커 -->
+            <g transform="translate(598, 198)">
+              <path d="M8 38 A30 30 0 0 1 68 38" fill="none" stroke="#FF9EC7" stroke-width="7" />
+              <path d="M15 38 A23 23 0 0 1 61 38" fill="none" stroke="#FFE07D" stroke-width="7" />
+              <path d="M22 38 A16 16 0 0 1 54 38" fill="none" stroke="#A8F0D8" stroke-width="7" />
+              <path d="M29 38 A9 9 0 0 1 47 38" fill="none" stroke="#C8B6FF" stroke-width="6" />
+              <path d="M8 38 A30 30 0 0 1 68 38" fill="none" stroke="#4A3548" stroke-width="2.5" />
+              <circle cx="10" cy="40" r="8" fill="#FFFFFF" stroke="#4A3548" stroke-width="2.5" />
+              <circle cx="66" cy="40" r="8" fill="#FFFFFF" stroke="#4A3548" stroke-width="2.5" />
+            </g>
+
+            <!-- 하단 반짝이 별 -->
+            <path d="M150 205 L154 216 L165 220 L154 224 L150 235 L146 224 L135 220 L146 216 Z" fill="#FFE07D" stroke="#4A3548" stroke-width="2.2" stroke-linejoin="round" />
+            <path d="M400 205 L403 213 L411 216 L403 219 L400 227 L397 219 L389 216 L397 213 Z" fill="#A8F0D8" stroke="#4A3548" stroke-width="2.2" stroke-linejoin="round" />
+          </svg>
+        </div>
+
+        <!-- 미리보기용 내 그림 불러오기 버튼 -->
+        <label
+          for="custom-banner-input"
+          class="mt-2 sm:mt-0 sm:absolute sm:bottom-1 sm:right-1 cursor-pointer px-3 py-1 text-xs font-noto font-bold bg-creamBg/90 hover:bg-pink-50 border border-ink/30 rounded-full text-ink/75 transition shadow-sm"
+          title="내 컴퓨터에 있는 LOL_SMASH 원본 그림을 바로 띄워볼 수 있어요"
+        >
+          🖼️ 내 그림 불러오기
+          <input
+            id="custom-banner-input"
+            type="file"
+            accept="image/*"
+            class="hidden"
+            onchange="handleCustomBannerUpload(event)"
+          />
+        </label>
+      </div>
+
+      <!-- 서브 타이틀 & DB 연결 상태 & 작성 버튼 -->
+      <div class="mt-4 pt-4 border-t-2 border-dashed border-ink/20 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="text-center sm:text-left">
+          <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+            <h1 class="text-xl sm:text-2xl font-bold text-ink flex items-center gap-2">
+              <span>💌 LOL_SMASH 선수 응원 포스트잇 보드</span>
+            </h1>
+            <span id="db-status-badge" class="px-2.5 py-0.5 text-[11px] font-noto font-bold rounded-full border border-ink/25 bg-white/80 text-ink/70">
+              ⏳ DB 연결 중...
+            </span>
+          </div>
+          <p class="text-sm sm:text-base text-ink/75 font-gaegu font-bold mt-0.5">
+            따뜻한 응원 메시지를 남겨주세요! 관리자 확인 후 안전하게 보드에 게시됩니다 ✨
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div class="px-3.5 py-2 bg-noteLemon/70 border-2 border-ink rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-1.5">
+            <span>📌</span>
+            <span>응원 <span id="approved-count">0</span>개</span>
+          </div>
+          <button
+            type="button"
+            onclick="openWriteModal()"
+            class="px-5 py-2.5 bg-gradient-to-r from-pink-300 via-purple-200 to-sky-200 hover:brightness-105 active:translate-y-0.5 border-2 border-ink rounded-2xl shadow-cute text-sm sm:text-base font-bold text-ink transition flex items-center gap-1.5"
+          >
+            <span>✏️ 포스트잇 붙이기</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ================= 필터, 검색, 정렬 컨트롤 바 ================= -->
+    <section class="mt-5 bg-white/80 backdrop-blur-sm border-2 border-ink rounded-2xl p-3.5 sm:p-4 shadow-cuteSm flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+      <!-- 색상 필터 -->
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <span class="text-xs font-noto font-bold text-ink/65 mr-1">색상:</span>
+        <button
+          type="button"
+          data-color-filter="all"
+          onclick="setColorFilter('all')"
+          class="color-filter-btn px-3 py-1 rounded-full text-xs font-bold border-2 border-ink bg-ink text-white transition"
+        >
+          전체
+        </button>
+        <button type="button" data-color-filter="lemon" onclick="setColorFilter('lemon')" class="color-filter-btn w-7 h-7 rounded-full border-2 border-ink/40 bg-noteLemon hover:scale-110 transition" title="레몬"></button>
+        <button type="button" data-color-filter="peach" onclick="setColorFilter('peach')" class="color-filter-btn w-7 h-7 rounded-full border-2 border-ink/40 bg-notePeach hover:scale-110 transition" title="피치"></button>
+        <button type="button" data-color-filter="mint" onclick="setColorFilter('mint')" class="color-filter-btn w-7 h-7 rounded-full border-2 border-ink/40 bg-noteMint hover:scale-110 transition" title="민트"></button>
+        <button type="button" data-color-filter="lavender" onclick="setColorFilter('lavender')" class="color-filter-btn w-7 h-7 rounded-full border-2 border-ink/40 bg-noteLavender hover:scale-110 transition" title="라벤더"></button>
+        <button type="button" data-color-filter="sky" onclick="setColorFilter('sky')" class="color-filter-btn w-7 h-7 rounded-full border-2 border-ink/40 bg-noteSky hover:scale-110 transition" title="하늘"></button>
+        <button type="button" data-color-filter="cream" onclick="setColorFilter('cream')" class="color-filter-btn w-7 h-7 rounded-full border-2 border-ink/40 bg-noteCream hover:scale-110 transition" title="크림"></button>
+      </div>
+
+      <!-- 검색 & 정렬 -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+        <div class="relative flex-1 sm:w-56">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm">🔍</span>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="닉네임 또는 내용 검색..."
+            oninput="renderBoard()"
+            class="w-full pl-9 pr-3 py-1.5 text-sm font-noto bg-creamBg border-2 border-ink/30 focus:border-ink rounded-xl focus:outline-none"
+          />
+        </div>
+        <select
+          id="sort-select"
+          onchange="renderBoard()"
+          class="px-3 py-1.5 text-sm font-noto font-bold bg-creamBg border-2 border-ink/30 focus:border-ink rounded-xl focus:outline-none cursor-pointer"
+        >
+          <option value="latest">✨ 최신순</option>
+          <option value="likes">💖 하트 많은순</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- ================= 포스트잇 보드 영역 ================= -->
+    <main class="mt-6">
+      <!-- 로딩 표시 -->
+      <div id="loading-state" class="py-16 text-center">
+        <div class="inline-block px-6 py-4 bg-white border-2 border-ink rounded-2xl shadow-cuteSm">
+          <p class="text-lg font-bold">💌 포스트잇을 불러오는 중이에요...</p>
+        </div>
+      </div>
+
+      <!-- 빈 상태 표시 -->
+      <div id="empty-state" class="hidden py-16 text-center">
+        <div class="inline-block px-8 py-7 bg-white/90 border-2 border-dashed border-ink/40 rounded-3xl max-w-md">
+          <div class="text-4xl mb-2">📝</div>
+          <p class="text-lg font-bold text-ink">표시할 포스트잇이 없어요!</p>
+          <p class="text-sm font-noto text-ink/70 mt-1">
+            첫 번째 응원 포스트잇을 남기거나 검색 조건을 변경해 보세요.
+          </p>
+        </div>
+      </div>
+
+      <!-- 포스트잇 그리드 -->
+      <div id="board-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 pt-2"></div>
+    </main>
+  </div>
+
+  <!-- ================= 푸터 ================= -->
+  <footer class="py-5 text-center text-xs font-noto text-ink/60 border-t border-ink/10 bg-white/50">
+    <p>Made with 💖 for <strong>LOL_SMASH</strong> · 모든 응원 메시지는 관리자 확인 후 게시됩니다.</p>
+  </footer>
+
+  <!-- ================= 모달 1: 포스트잇 작성 모달 ================= -->
+  <div id="write-modal" class="hidden fixed inset-0 z-50 bg-ink/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-creamBg border-2 border-ink rounded-3xl shadow-cute w-full max-w-lg p-5 sm:p-6 relative my-auto max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-bold flex items-center gap-2">
+          <span>✏️ 응원 포스트잇 쓰기</span>
+        </h2>
+        <button
+          type="button"
+          onclick="closeWriteModal()"
+          class="w-8 h-8 rounded-full border-2 border-ink bg-white hover:bg-pink-100 flex items-center justify-center font-bold text-sm"
+          aria-label="닫기"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- 실시간 포스트잇 미리보기 -->
+      <div class="mb-4 flex justify-center">
+        <div id="live-preview-card" class="relative w-full max-w-xs p-4 pt-6 rounded-2xl border-2 border-ink shadow-note bg-noteLemon transition-colors">
+          <div class="note-tape"></div>
+          <div class="flex items-center justify-between mb-2">
+            <span id="preview-sticker" class="text-2xl inline-flex items-center justify-center">👑</span>
+            <span class="text-[11px] font-noto text-ink/50">미리보기</span>
+          </div>
+          <p id="preview-message" class="min-h-[64px] text-lg font-gaegu font-bold leading-snug break-words whitespace-pre-wrap text-ink">
+            LOL_SMASH 선수 응원해요!! ✨
+          </p>
+          <div class="mt-3 pt-2 border-t border-ink/15 flex items-center justify-between text-xs font-noto text-ink/75">
+            <span id="preview-author" class="font-bold">From. 익명의 팬</span>
+            <span>💖 0</span>
+          </div>
+        </div>
+      </div>
+
+      <form id="write-form" onsubmit="submitNote(event)" class="space-y-3.5">
+        <!-- 1. 색상 선택 -->
+        <div>
+          <label class="block text-sm font-bold mb-1.5">1. 포스트잇 색상</label>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" data-form-color="lemon" onclick="selectFormColor('lemon')" class="form-color-btn w-8 h-8 rounded-full bg-noteLemon border-2 border-ink ring-2 ring-ink ring-offset-2 transition"></button>
+            <button type="button" data-form-color="peach" onclick="selectFormColor('peach')" class="form-color-btn w-8 h-8 rounded-full bg-notePeach border-2 border-ink/40 transition"></button>
+            <button type="button" data-form-color="mint" onclick="selectFormColor('mint')" class="form-color-btn w-8 h-8 rounded-full bg-noteMint border-2 border-ink/40 transition"></button>
+            <button type="button" data-form-color="lavender" onclick="selectFormColor('lavender')" class="form-color-btn w-8 h-8 rounded-full bg-noteLavender border-2 border-ink/40 transition"></button>
+            <button type="button" data-form-color="sky" onclick="selectFormColor('sky')" class="form-color-btn w-8 h-8 rounded-full bg-noteSky border-2 border-ink/40 transition"></button>
+            <button type="button" data-form-color="cream" onclick="selectFormColor('cream')" class="form-color-btn w-8 h-8 rounded-full bg-noteCream border-2 border-ink/40 transition"></button>
+          </div>
+        </div>
+
+        <!-- 2. 스티커 선택 -->
+        <div>
+          <label class="block text-sm font-bold mb-1.5">2. 귀여운 스티커</label>
+          <div id="sticker-choices" class="flex items-center gap-1.5 flex-wrap"></div>
+        </div>
+
+        <!-- 3. 글씨체 선택 -->
+        <div>
+          <label class="block text-sm font-bold mb-1.5">3. 글씨체</label>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              id="font-btn-gaegu"
+              onclick="selectFormFont('gaegu')"
+              class="px-3.5 py-1.5 rounded-xl border-2 border-ink bg-ink text-white text-sm font-gaegu font-bold transition"
+            >
+              손글씨체 (개구)
+            </button>
+            <button
+              type="button"
+              id="font-btn-jua"
+              onclick="selectFormFont('jua')"
+              class="px-3.5 py-1.5 rounded-xl border-2 border-ink/30 bg-white text-ink text-sm font-jua transition"
+            >
+              동글동글체 (주아)
+            </button>
+          </div>
+        </div>
+
+        <!-- 4. 닉네임 -->
+        <div>
+          <label for="author-input" class="block text-sm font-bold mb-1">4. 닉네임 (최대 15자)</label>
+          <input
+            id="author-input"
+            type="text"
+            maxlength="15"
+            placeholder="예: 스매시최고팬 (비워두면 '익명의 팬')"
+            oninput="updateLivePreview()"
+            class="w-full px-3.5 py-2 bg-white border-2 border-ink rounded-xl text-sm font-noto focus:outline-none focus:ring-2 focus:ring-pink-300"
+          />
+        </div>
+
+        <!-- 5. 메시지 -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="message-input" class="block text-sm font-bold">5. 하고 싶은 말</label>
+            <span class="text-xs text-ink/60 font-noto"><span id="char-count">0</span> / 200자</span>
+          </div>
+          <textarea
+            id="message-input"
+            rows="3"
+            maxlength="200"
+            required
+            placeholder="LOL_SMASH 선수에게 전하고 싶은 응원 메시지를 적어주세요!"
+            oninput="updateLivePreview()"
+            class="w-full px-3.5 py-2.5 bg-white border-2 border-ink rounded-xl text-sm font-noto focus:outline-none focus:ring-2 focus:ring-pink-300 resize-none"
+          ></textarea>
+          <p id="profanity-warning" class="hidden mt-1.5 text-xs text-red-600 font-noto font-bold">
+            ⚠️ 부적절한 표현이 포함되어 있어 등록할 수 없어요. 따뜻한 말로 바꿔주세요!
+          </p>
+        </div>
+
+        <div class="pt-1 flex items-center justify-end gap-2">
+          <button
+            type="button"
+            onclick="closeWriteModal()"
+            class="px-4 py-2 rounded-xl border-2 border-ink/30 bg-white hover:bg-gray-100 text-sm font-bold"
+          >
+            취소
+          </button>
+          <button
+            id="submit-note-btn"
+            type="submit"
+            class="px-5 py-2 rounded-xl border-2 border-ink bg-gradient-to-r from-pink-300 to-purple-200 hover:brightness-105 shadow-cuteSm text-sm font-bold text-ink"
+          >
+            💌 응원 접수하기
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= 모달 2: 포스트잇 크게 보기 ================= -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-ink/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="detail-card" class="relative w-full max-w-md p-6 pt-8 rounded-3xl border-2 border-ink shadow-cute bg-noteLemon">
+      <div class="note-tape"></div>
+      <button
+        type="button"
+        onclick="closeDetailModal()"
+        class="absolute top-4 right-4 w-8 h-8 rounded-full border-2 border-ink bg-white/90 hover:bg-pink-100 flex items-center justify-center font-bold text-sm"
+        aria-label="닫기"
+      >
+        ✕
+      </button>
+
+      <div class="flex items-center gap-2 mb-3">
+        <span id="detail-sticker" class="text-3xl inline-flex items-center justify-center">👑</span>
+        <span id="detail-time" class="text-xs font-noto text-ink/60">방금 전</span>
+      </div>
+
+      <p id="detail-message" class="text-xl leading-relaxed break-words whitespace-pre-wrap text-ink min-h-[90px]"></p>
+
+      <div class="mt-5 pt-3 border-t-2 border-dashed border-ink/20 flex items-center justify-between gap-2">
+        <span id="detail-author" class="text-sm font-noto font-bold text-ink/85">From. 익명의 팬</span>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="copyDetailMessage()"
+            class="px-3 py-1.5 rounded-xl border-2 border-ink/40 bg-white/85 hover:bg-white text-xs font-noto font-bold transition"
+          >
+            📋 복사
+          </button>
+          <button
+            id="detail-like-btn"
+            type="button"
+            onclick="likeFromDetail()"
+            class="px-3.5 py-1.5 rounded-xl border-2 border-ink bg-white hover:bg-pink-50 text-xs font-bold flex items-center gap-1 transition"
+          >
+            <span class="heart-icon">💖</span>
+            <span id="detail-likes-count">0</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 모달 3: 관리자 로그인 ================= -->
+  <div id="admin-login-modal" class="hidden fixed inset-0 z-50 bg-ink/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-creamBg border-2 border-ink rounded-3xl shadow-cute w-full max-w-sm p-6">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-bold">🔐 관리자 로그인</h2>
+        <button
+          type="button"
+          onclick="closeAdminLoginModal()"
+          class="w-7 h-7 rounded-full border-2 border-ink bg-white hover:bg-pink-100 flex items-center justify-center text-xs font-bold"
+        >
+          ✕
+        </button>
+      </div>
+      <p class="text-xs font-noto text-ink/70 mb-4">
+        승인 대기 중인 포스트잇을 확인하고 승인/삭제할 수 있습니다.<br />
+        (기본 비밀번호: <code class="px-1.5 py-0.5 bg-white border border-ink/20 rounded font-bold">smash0000</code>)
+      </p>
+      <form onsubmit="handleAdminLogin(event)" class="space-y-3">
+        <input
+          id="admin-pin-input"
+          type="password"
+          required
+          placeholder="관리자 비밀번호 입력"
+          class="w-full px-3.5 py-2 bg-white border-2 border-ink rounded-xl text-sm font-noto focus:outline-none focus:ring-2 focus:ring-pink-300"
+        />
+        <p id="admin-login-error" class="hidden text-xs text-red-600 font-noto font-bold">
+          비밀번호가 올바르지 않습니다.
+        </p>
+        <div class="flex justify-end gap-2 pt-1">
+          <button
+            type="button"
+            onclick="closeAdminLoginModal()"
+            class="px-4 py-2 rounded-xl border-2 border-ink/30 bg-white text-sm font-bold"
+          >
+            취소
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2 rounded-xl border-2 border-ink bg-ink text-white text-sm font-bold hover:opacity-90"
+          >
+            로그인
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= 모달 4: 승인 대기함 ================= -->
+  <div id="queue-modal" class="hidden fixed inset-0 z-50 bg-ink/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-creamBg border-2 border-ink rounded-3xl shadow-cute w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="p-4 sm:p-5 border-b-2 border-ink/15 flex items-center justify-between bg-white">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold">📥 승인 대기함</h2>
+          <p class="text-xs font-noto text-ink/65">내용을 확인하고 승인하면 공개 보드에 즉시 표시됩니다.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="approveAllPending()"
+            class="px-3 py-1.5 rounded-xl border-2 border-ink bg-emerald-200 hover:bg-emerald-300 text-xs font-bold"
+          >
+            ✅ 모두 승인
+          </button>
+          <button
+            type="button"
+            onclick="closeQueueModal()"
+            class="w-8 h-8 rounded-full border-2 border-ink bg-white hover:bg-pink-100 flex items-center justify-center font-bold text-sm"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div id="queue-list" class="p-4 sm:p-5 overflow-y-auto space-y-3 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- ================= 모달 5: 삭제 확인 ================= -->
+  <div id="delete-modal" class="hidden fixed inset-0 z-50 bg-ink/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-creamBg border-2 border-ink rounded-3xl shadow-cute w-full max-w-sm p-6 text-center">
+      <div class="text-3xl mb-2">🗑️</div>
+      <h3 class="text-lg font-bold mb-1">포스트잇을 삭제할까요?</h3>
+      <p class="text-xs font-noto text-ink/70 mb-5">삭제된 포스트잇은 복구할 수 없습니다.</p>
+      <div class="flex items-center justify-center gap-2">
+        <button
+          type="button"
+          onclick="closeDeleteModal()"
+          class="px-4 py-2 rounded-xl border-2 border-ink/30 bg-white text-sm font-bold"
+        >
+          취소
+        </button>
+        <button
+          type="button"
+          onclick="confirmDeleteNote()"
+          class="px-5 py-2 rounded-xl border-2 border-ink bg-red-400 hover:bg-red-500 text-white text-sm font-bold"
+        >
+          삭제하기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 토스트 알림 ================= -->
+  <div
+    id="toast"
+    class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-5 py-3 rounded-2xl bg-ink text-white text-sm font-noto font-bold shadow-lg border-2 border-pink-200 whitespace-nowrap max-w-[92vw] truncate"
+  ></div>
+
+  <!-- ================= Firebase & 앱 로직 ================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      serverTimestamp,
+      increment
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================
+    // 1. Firebase 설정 및 상수
+    // =========================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyBcfNXUojFr8-OVnonURVyt2rPlZEe4O64",
+      authDomain: "lolsamsh.firebaseapp.com",
+      projectId: "lolsamsh",
+      storageBucket: "lolsamsh.firebasestorage.app",
+      messagingSenderId: "224369807213",
+      appId: "1:224369807213:web:8c484c24f82965b9679464",
+      measurementId: "G-G5D613G1E9"
+    };
+
+    // [관리자 비밀번호 변경 방법] 아래 'smash0000'을 원하시는 비밀번호로 수정하세요.
+    const ADMIN_PIN = 'smash0000';
+    const LOCAL_NOTES_KEY = 'lol_smash_local_postits_v1';
+    const LIKED_STORAGE_KEY = 'lol_smash_liked_postits_v1';
+
+    const COLOR_MAP = {
+      lemon: 'bg-noteLemon',
+      peach: 'bg-notePeach',
+      mint: 'bg-noteMint',
+      lavender: 'bg-noteLavender',
+      sky: 'bg-noteSky',
+      cream: 'bg-noteCream',
+    };
+
+    const STICKERS = ['👑', '💖', '🎮', '🔥', '🌈', '⭐', '🎵', '✨', '🦦', '🦭', '🐶', '🐾'];
+
+    const STICKER_LABELS = {
+      '👑': '왕관',
+      '💖': '하트',
+      '🎮': '게임기',
+      '🔥': '불꽃',
+      '🌈': '무지개',
+      '⭐': '별',
+      '🎵': '음표',
+      '✨': '반짝',
+      '🦦': '귀여운 수달',
+      '🦭': '귀여운 해달',
+      '🐶': '귀여운 강아지',
+      '🐾': '발바닥',
+    };
+
+    // 배너 캘리그라피 감성에 맞춘 귀여운 파스텔 동물 얼굴 SVG 스티커
+    const CUSTOM_STICKER_SVGS = {
+      // 귀여운 수달 얼굴 (동그란 귀, 발그레한 볼, 수염)
+      '🦦': `
+        <svg viewBox="0 0 48 48" class="w-full h-full drop-shadow-sm" xmlns="http://www.w3.org/2000/svg" aria-label="귀여운 수달">
+          <circle cx="11" cy="15" r="5.5" fill="#C48F68" stroke="#4A3548" stroke-width="2.4" />
+          <circle cx="11" cy="15" r="2.5" fill="#F6D7C1" />
+          <circle cx="37" cy="15" r="5.5" fill="#C48F68" stroke="#4A3548" stroke-width="2.4" />
+          <circle cx="37" cy="15" r="2.5" fill="#F6D7C1" />
+          <ellipse cx="24" cy="26" rx="17" ry="15" fill="#C48F68" stroke="#4A3548" stroke-width="2.4" />
+          <ellipse cx="24" cy="30" rx="11.5" ry="9" fill="#FFF2E2" />
+          <circle cx="17.5" cy="23.5" r="2.5" fill="#4A3548" />
+          <circle cx="18.3" cy="22.6" r="0.9" fill="#FFFFFF" />
+          <circle cx="30.5" cy="23.5" r="2.5" fill="#4A3548" />
+          <circle cx="31.3" cy="22.6" r="0.9" fill="#FFFFFF" />
+          <ellipse cx="12.5" cy="27.5" rx="3" ry="1.8" fill="#FF9EC7" opacity="0.85" />
+          <ellipse cx="35.5" cy="27.5" rx="3" ry="1.8" fill="#FF9EC7" opacity="0.85" />
+          <ellipse cx="24" cy="27" rx="3.2" ry="2.2" fill="#4A3548" />
+          <path d="M20.5 31.2 Q22.2 33.2 24 31 Q25.8 33.2 27.5 31.2" fill="none" stroke="#4A3548" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M9 28.5 L14 29.2 M9.5 32 L14.5 31.5 M39 28.5 L34 29.2 M38.5 32 L33.5 31.5" stroke="#4A3548" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+      `,
+      // 귀여운 해달 얼굴 (복슬복슬 크림 얼굴 + 핑크 조개껍데기)
+      '🦭': `
+        <svg viewBox="0 0 48 48" class="w-full h-full drop-shadow-sm" xmlns="http://www.w3.org/2000/svg" aria-label="귀여운 해달">
+          <circle cx="10.5" cy="16" r="5" fill="#B5896D" stroke="#4A3548" stroke-width="2.4" />
+          <circle cx="37.5" cy="16" r="5" fill="#B5896D" stroke="#4A3548" stroke-width="2.4" />
+          <ellipse cx="24" cy="24.5" rx="17" ry="14.5" fill="#FFF7EB" stroke="#4A3548" stroke-width="2.4" />
+          <path d="M14 14 Q24 10 34 14" fill="none" stroke="#E8D2BE" stroke-width="2.5" stroke-linecap="round" />
+          <circle cx="17.5" cy="22.5" r="2.5" fill="#4A3548" />
+          <circle cx="18.3" cy="21.6" r="0.9" fill="#FFFFFF" />
+          <circle cx="30.5" cy="22.5" r="2.5" fill="#4A3548" />
+          <circle cx="31.3" cy="21.6" r="0.9" fill="#FFFFFF" />
+          <ellipse cx="12.2" cy="26.5" rx="3.2" ry="1.9" fill="#FFA6C9" opacity="0.85" />
+          <ellipse cx="35.8" cy="26.5" rx="3.2" ry="1.9" fill="#FFA6C9" opacity="0.85" />
+          <path d="M21.5 25.5 Q24 24 26.5 25.5 Q24 28.5 21.5 25.5 Z" fill="#4A3548" />
+          <path d="M20.2 29.5 Q22.1 31.8 24 29.4 Q25.9 31.8 27.8 29.5" fill="none" stroke="#4A3548" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M9.5 27.2 L14.2 28 M38.5 27.2 L33.8 28" stroke="#4A3548" stroke-width="1.6" stroke-linecap="round" />
+          <path d="M18 39.5 C18 34.5 30 34.5 30 39.5 L27.5 42.5 L20.5 42.5 Z" fill="#FFB3D9" stroke="#4A3548" stroke-width="2" stroke-linejoin="round" />
+          <path d="M24 35.5 V42 M21 36.8 L22.5 42 M27 36.8 L25.5 42" stroke="#4A3548" stroke-width="1.2" stroke-linecap="round" />
+        </svg>
+      `,
+      // 귀여운 강아지 얼굴 (처진 귀, 반짝이 눈, 메롱 혀)
+      '🐶': `
+        <svg viewBox="0 0 48 48" class="w-full h-full drop-shadow-sm" xmlns="http://www.w3.org/2000/svg" aria-label="귀여운 강아지">
+          <ellipse cx="10.5" cy="23.5" rx="6" ry="11" transform="rotate(14 10.5 23.5)" fill="#D99B66" stroke="#4A3548" stroke-width="2.4" />
+          <ellipse cx="37.5" cy="23.5" rx="6" ry="11" transform="rotate(-14 37.5 23.5)" fill="#D99B66" stroke="#4A3548" stroke-width="2.4" />
+          <ellipse cx="24" cy="26" rx="15.5" ry="14.5" fill="#FFF6E5" stroke="#4A3548" stroke-width="2.4" />
+          <ellipse cx="17" cy="22" rx="4.2" ry="4.5" fill="#F0C79E" opacity="0.7" />
+          <circle cx="17.5" cy="23.5" r="2.6" fill="#4A3548" />
+          <circle cx="18.4" cy="22.5" r="0.95" fill="#FFFFFF" />
+          <circle cx="30.5" cy="23.5" r="2.6" fill="#4A3548" />
+          <circle cx="31.4" cy="22.5" r="0.95" fill="#FFFFFF" />
+          <ellipse cx="12.5" cy="28" rx="3" ry="1.8" fill="#FF9EC7" opacity="0.85" />
+          <ellipse cx="35.5" cy="28" rx="3" ry="1.8" fill="#FF9EC7" opacity="0.85" />
+          <ellipse cx="24" cy="27.2" rx="2.8" ry="2" fill="#4A3548" />
+          <path d="M22.2 31.8 C22.2 35.2 25.8 35.2 25.8 31.8 Z" fill="#FF85A2" stroke="#4A3548" stroke-width="1.5" />
+          <path d="M20.2 30.8 Q22.1 33 24 30.8 Q25.9 33 27.8 30.8" fill="none" stroke="#4A3548" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      `,
+    };
+
+    // 기본 한국어/영어 금칙어 필터 목록
+    const BANNED_WORDS = [
+      '시발', '씨발', 'ㅅㅂ', 'ㅆㅂ', '병신', 'ㅂㅅ', '지랄', 'ㅈㄹ',
+      '개새끼', '새끼', '미친놈', '미친년', '닥쳐', '꺼져', '죽어',
+      '존나', 'ㅈㄴ', '썅', '느금', 'fuck', 'shit', 'bitch', 'asshole'
+    ];
+
+    // 로컬 데모용 기본 포스트잇 (DB 미연결 시)
+    const SAMPLE_NOTES = [
+      {
+        id: 'sample-1',
+        author: '스매시최고팬',
+        message: 'LOL_SMASH 선수님 항상 멋진 경기 보여주셔서 감사해요! 오늘도 화이팅입니다!! 👑🔥',
+        color: 'lemon',
+        sticker: '🦦',
+        font: 'gaegu',
+        likes: 12,
+        status: 'approved',
+        createdAt: Date.now() - 1000 * 60 * 45,
+      },
+      {
+        id: 'sample-2',
+        author: '원딜장인응원단',
+        message: '한타 때마다 짜릿한 캐리 너무 멋져요! 아프지 말고 건강하게 시즌 마무리해요 💖',
+        color: 'peach',
+        sticker: '🐶',
+        font: 'jua',
+        likes: 9,
+        status: 'approved',
+        createdAt: Date.now() - 1000 * 60 * 120,
+      },
+      {
+        id: 'sample-3',
+        author: '해달이좋아',
+        message: '언제나 응원하고 있어요! 웃는 얼굴이 제일 멋져요 스매시 화이팅 ✨',
+        color: 'mint',
+        sticker: '🦭',
+        font: 'gaegu',
+        likes: 7,
+        status: 'approved',
+        createdAt: Date.now() - 1000 * 60 * 210,
+      },
+    ];
+
+    // =========================================================
+    // 2. 앱 상태 변수
+    // =========================================================
+    let db = null;
+    let useFirestore = false;
+    let allNotes = [];
+    let isAdmin = false;
+    let currentColorFilter = 'all';
+    let selectedFormColor = 'lemon';
+    let selectedFormSticker = '👑';
+    let selectedFormFont = 'gaegu';
+    let activeDetailNoteId = null;
+    let pendingDeleteNoteId = null;
+    let toastTimer = null;
+
+    // =========================================================
+    // 3. 유틸리티 함수
+    // =========================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderStickerHtml(sticker, sizeClass = 'w-8 h-8') {
+      const key = sticker || '✨';
+      if (CUSTOM_STICKER_SVGS[key]) {
+        return `<span class="inline-flex items-center justify-center ${sizeClass} shrink-0">${CUSTOM_STICKER_SVGS[key]}</span>`;
+      }
+      return escapeHtml(key);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2800);
+    }
+
+    function updateDbBadge(mode) {
+      const badge = document.getElementById('db-status-badge');
+      if (!badge) return;
+      if (mode === 'firestore') {
+        badge.textContent = '🟢 실시간 DB 연결됨';
+        badge.className = 'px-2.5 py-0.5 text-[11px] font-noto font-bold rounded-full border border-emerald-500/40 bg-emerald-50 text-emerald-700';
+      } else {
+        badge.textContent = '🟡 로컬 체험 모드';
+        badge.className = 'px-2.5 py-0.5 text-[11px] font-noto font-bold rounded-full border border-amber-500/40 bg-amber-50 text-amber-700';
+      }
+    }
+
+    function formatRelativeTime(timestampMs) {
+      if (!timestampMs) return '방금 전';
+      const diff = Math.max(0, Date.now() - timestampMs);
+      const sec = Math.floor(diff / 1000);
+      if (sec < 60) return '방금 전';
+      const min = Math.floor(sec / 60);
+      if (min < 60) return `${min}분 전`;
+      const hr = Math.floor(min / 60);
+      if (hr < 24) return `${hr}시간 전`;
+      const day = Math.floor(hr / 24);
+      if (day < 7) return `${day}일 전`;
+      const d = new Date(timestampMs);
+      return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function hasProfanity(text) {
+      const normalized = String(text || '').toLowerCase().replace(/\s+/g, '');
+      return BANNED_WORDS.some((word) => normalized.includes(word));
+    }
+
+    function getLikedSet() {
+      try {
+        const raw = localStorage.getItem(LIKED_STORAGE_KEY);
+        return new Set(raw ? JSON.parse(raw) : []);
+      } catch {
+        return new Set();
+      }
+    }
+
+    function saveLikedSet(setObj) {
+      try {
+        localStorage.setItem(LIKED_STORAGE_KEY, JSON.stringify([...setObj]));
+      } catch {
+        // 무시
+      }
+    }
+
+    function loadLocalNotes() {
+      try {
+        const raw = localStorage.getItem(LOCAL_NOTES_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch {
+        // 무시
+      }
+      saveLocalNotes(SAMPLE_NOTES);
+      return [...SAMPLE_NOTES];
+    }
+
+    function saveLocalNotes(notes) {
+      try {
+        localStorage.setItem(LOCAL_NOTES_KEY, JSON.stringify(notes));
+      } catch {
+        // 무시
+      }
+    }
+
+    function getCardRotation(id) {
+      let hash = 0;
+      const str = String(id || '');
+      for (let i = 0; i < str.length; i += 1) {
+        hash = (hash * 31 + str.charCodeAt(i)) % 360;
+      }
+      const angles = [-2, -1.2, -0.6, 0.6, 1.2, 2];
+      return angles[Math.abs(hash) % angles.length];
+    }
+
+    // =========================================================
+    // 4. 데이터 초기화 (Firebase Firestore 우선 -> 실패 시 로컬 모드)
+    // =========================================================
+    function fallbackToLocalMode() {
+      useFirestore = false;
+      updateDbBadge('local');
+      allNotes = loadLocalNotes();
+      document.getElementById('loading-state')?.classList.add('hidden');
+      renderAll();
+    }
+
+    function initDatabase() {
+      try {
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        const notesCol = collection(db, 'postits');
+
+        let resolvedOnce = false;
+        const timeoutId = setTimeout(() => {
+          if (!resolvedOnce) {
+            fallbackToLocalMode();
+          }
+        }, 4500);
+
+        onSnapshot(
+          notesCol,
+          (snapshot) => {
+            resolvedOnce = true;
+            clearTimeout(timeoutId);
+            useFirestore = true;
+            updateDbBadge('firestore');
+
+            allNotes = snapshot.docs.map((docSnap) => {
+              const data = docSnap.data() || {};
+              let createdAtMs = Date.now();
+              if (data.createdAt && typeof data.createdAt.toMillis === 'function') {
+                createdAtMs = data.createdAt.toMillis();
+              } else if (typeof data.createdAt === 'number') {
+                createdAtMs = data.createdAt;
+              }
+              return {
+                id: docSnap.id,
+                author: data.author || '익명의 팬',
+                message: data.message || '',
+                color: data.color || 'lemon',
+                sticker: data.sticker || '✨',
+                font: data.font || 'gaegu',
+                likes: typeof data.likes === 'number' ? data.likes : 0,
+                status: data.status || 'approved',
+                createdAt: createdAtMs,
+              };
+            });
+
+            document.getElementById('loading-state')?.classList.add('hidden');
+            renderAll();
+          },
+          () => {
+            resolvedOnce = true;
+            clearTimeout(timeoutId);
+            fallbackToLocalMode();
+          }
+        );
+      } catch {
+        fallbackToLocalMode();
+      }
+    }
+
+    // =========================================================
+    // 5. 렌더링 로직 (공개 보드 + 관리자 승인 대기함)
+    // =========================================================
+    function renderAll() {
+      updateCounts();
+      renderBoard();
+      renderQueueModal();
+      syncOpenDetailModal();
+    }
+
+    function updateCounts() {
+      const approvedCount = allNotes.filter((n) => n.status === 'approved').length;
+      const pendingCount = allNotes.filter((n) => n.status === 'pending').length;
+
+      const approvedEl = document.getElementById('approved-count');
+      const pendingBadgeEl = document.getElementById('pending-count-badge');
+      if (approvedEl) approvedEl.textContent = String(approvedCount);
+      if (pendingBadgeEl) pendingBadgeEl.textContent = `${pendingCount}건`;
+    }
+
+    function renderBoard() {
+      const grid = document.getElementById('board-grid');
+      const emptyEl = document.getElementById('empty-state');
+      if (!grid || !emptyEl) return;
+
+      const searchTerm = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+      const sortBy = document.getElementById('sort-select')?.value || 'latest';
+      const likedSet = getLikedSet();
+
+      let list = allNotes.filter((n) => n.status === 'approved');
+
+      if (currentColorFilter !== 'all') {
+        list = list.filter((n) => n.color === currentColorFilter);
+      }
+
+      if (searchTerm) {
+        list = list.filter(
+          (n) =>
+            (n.author || '').toLowerCase().includes(searchTerm) ||
+            (n.message || '').toLowerCase().includes(searchTerm)
+        );
+      }
+
+      if (sortBy === 'likes') {
+        list.sort((a, b) => (b.likes || 0) - (a.likes || 0) || (b.createdAt || 0) - (a.createdAt || 0));
+      } else {
+        list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      }
+
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      grid.innerHTML = list
+        .map((note) => {
+          const bgClass = COLOR_MAP[note.color] || 'bg-noteLemon';
+          const fontClass = note.font === 'jua' ? 'font-jua text-base' : 'font-gaegu font-bold text-lg';
+          const rotateDeg = getCardRotation(note.id);
+          const isLiked = likedSet.has(note.id);
+          const safeId = escapeHtml(note.id);
+          const safeAuthor = escapeHtml(note.author || '익명의 팬');
+          const safeMessage = escapeHtml(note.message || '');
+          const stickerHtml = renderStickerHtml(note.sticker || '✨', 'w-9 h-9');
+
+          const adminControls = isAdmin
+            ? `
+              <div class="mt-2.5 pt-2 border-t border-dashed border-ink/20 flex items-center justify-end gap-1.5" onclick="event.stopPropagation()">
+                <button
+                  type="button"
+                  onclick="moveNoteToPending('${safeId}')"
+                  class="px-2 py-1 rounded-lg bg-white/80 hover:bg-amber-100 border border-ink/30 text-[11px] font-noto font-bold text-ink"
+                >
+                  🙈 숨기기
+                </button>
+                <button
+                  type="button"
+                  onclick="openDeleteModal('${safeId}')"
+                  class="px-2 py-1 rounded-lg bg-red-100 hover:bg-red-200 border border-red-400/60 text-[11px] font-noto font-bold text-red-700"
+                >
+                  🗑️ 삭제
+                </button>
+              </div>
+            `
+            : '';
+
+          return `
+            <article
+              onclick="openDetailModal('${safeId}')"
+              style="transform: rotate(${rotateDeg}deg);"
+              class="postit-card cursor-pointer relative ${bgClass} border-2 border-ink rounded-2xl shadow-note p-4 pt-6 flex flex-col justify-between min-h-[210px]"
+            >
+              <div class="note-tape"></div>
+
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-2xl leading-none inline-flex items-center justify-center">${stickerHtml}</span>
+                  <span class="text-[11px] font-noto text-ink/55">${formatRelativeTime(note.createdAt)}</span>
+                </div>
+                <p class="${fontClass} leading-snug text-ink break-words whitespace-pre-wrap line-clamp-5">${safeMessage}</p>
+              </div>
+
+              <div class="mt-4">
+                <div class="pt-2 border-t border-ink/15 flex items-center justify-between gap-2">
+                  <span class="text-xs font-noto font-bold text-ink/80 truncate">From. ${safeAuthor}</span>
+                  <button
+                    type="button"
+                    onclick="event.stopPropagation(); toggleLike('${safeId}', this)"
+                    class="px-2.5 py-1 rounded-full border border-ink/30 ${isLiked ? 'bg-pink-200/90 border-ink' : 'bg-white/75 hover:bg-white'} text-xs font-bold flex items-center gap-1 transition shrink-0"
+                  >
+                    <span class="heart-icon">${isLiked ? '💖' : '🤍'}</span>
+                    <span>${note.likes || 0}</span>
+                  </button>
+                </div>
+                ${adminControls}
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    function renderQueueModal() {
+      const listEl = document.getElementById('queue-list');
+      if (!listEl) return;
+
+      const pendingNotes = allNotes
+        .filter((n) => n.status === 'pending')
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      if (pendingNotes.length === 0) {
+        listEl.innerHTML = `
+          <div class="py-12 text-center text-ink/65">
+            <div class="text-4xl mb-2">🎉</div>
+            <p class="text-base font-bold">승인 대기 중인 포스트잇이 없습니다!</p>
+            <p class="text-xs font-noto mt-1">새로운 응원 메시지가 접수되면 이곳에 표시됩니다.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = pendingNotes
+        .map((note) => {
+          const bgClass = COLOR_MAP[note.color] || 'bg-noteLemon';
+          const safeId = escapeHtml(note.id);
+          const safeAuthor = escapeHtml(note.author || '익명의 팬');
+          const safeMessage = escapeHtml(note.message || '');
+          const stickerHtml = renderStickerHtml(note.sticker || '✨', 'w-7 h-7');
+
+          return `
+            <div class="${bgClass} border-2 border-ink rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 text-xs font-noto text-ink/70 mb-1">
+                  <span class="text-lg inline-flex items-center justify-center">${stickerHtml}</span>
+                  <span class="font-bold text-ink">From. ${safeAuthor}</span>
+                  <span>·</span>
+                  <span>${formatRelativeTime(note.createdAt)}</span>
+                </div>
+                <p class="text-sm sm:text-base font-noto text-ink break-words whitespace-pre-wrap">${safeMessage}</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onclick="approveNote('${safeId}')"
+                  class="px-3.5 py-2 rounded-xl border-2 border-ink bg-emerald-300 hover:bg-emerald-400 text-xs font-bold text-ink transition"
+                >
+                  ✅ 승인
+                </button>
+                <button
+                  type="button"
+                  onclick="openDeleteModal('${safeId}')"
+                  class="px-3.5 py-2 rounded-xl border-2 border-ink bg-red-300 hover:bg-red-400 text-xs font-bold text-ink transition"
+                >
+                  🗑️ 반려/삭제
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function syncOpenDetailModal() {
+      if (!activeDetailNoteId) return;
+      const note = allNotes.find((n) => n.id === activeDetailNoteId);
+      if (!note) {
+        closeDetailModal();
+        return;
+      }
+      const likesEl = document.getElementById('detail-likes-count');
+      if (likesEl) likesEl.textContent = String(note.likes || 0);
+    }
+
+    // =========================================================
+    // 6. 필터 & 작성 모달 인터랙션
+    // =========================================================
+    function initStickerChoices() {
+      const container = document.getElementById('sticker-choices');
+      if (!container) return;
+      container.innerHTML = STICKERS.map((st) => {
+        const active = st === selectedFormSticker;
+        const label = STICKER_LABELS[st] || st;
+        return `
+          <button
+            type="button"
+            data-sticker="${st}"
+            title="${label}"
+            aria-label="${label}"
+            onclick="selectFormSticker('${st}')"
+            class="sticker-choice-btn w-10 h-10 rounded-xl border-2 ${active ? 'border-ink bg-pink-100 scale-105' : 'border-ink/25 bg-white hover:bg-pink-50'} text-lg flex items-center justify-center transition"
+          >
+            ${renderStickerHtml(st, 'w-7 h-7')}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setColorFilter(color) {
+      currentColorFilter = color;
+      document.querySelectorAll('.color-filter-btn').forEach((btn) => {
+        const key = btn.getAttribute('data-color-filter');
+        if (key === 'all') {
+          if (color === 'all') {
+            btn.className = 'color-filter-btn px-3 py-1 rounded-full text-xs font-bold border-2 border-ink bg-ink text-white transition';
+          } else {
+            btn.className = 'color-filter-btn px-3 py-1 rounded-full text-xs font-bold border-2 border-ink/30 bg-white text-ink transition';
+          }
+        } else {
+          if (key === color) {
+            btn.classList.add('ring-2', 'ring-ink', 'ring-offset-1', 'scale-110');
+            btn.classList.remove('border-ink/40');
+            btn.classList.add('border-ink');
+          } else {
+            btn.classList.remove('ring-2', 'ring-ink', 'ring-offset-1', 'scale-110', 'border-ink');
+            btn.classList.add('border-ink/40');
+          }
+        }
+      });
+      renderBoard();
+    }
+
+    function openWriteModal() {
+      document.getElementById('write-form')?.reset();
+      document.getElementById('profanity-warning')?.classList.add('hidden');
+      selectFormColor('lemon');
+      selectFormSticker('👑');
+      selectFormFont('gaegu');
+      updateLivePreview();
+      document.getElementById('write-modal')?.classList.remove('hidden');
+      document.getElementById('message-input')?.focus();
+    }
+
+    function closeWriteModal() {
+      document.getElementById('write-modal')?.classList.add('hidden');
+    }
+
+    function selectFormColor(color) {
+      selectedFormColor = color;
+      document.querySelectorAll('.form-color-btn').forEach((btn) => {
+        const key = btn.getAttribute('data-form-color');
+        if (key === color) {
+          btn.classList.add('border-ink', 'ring-2', 'ring-ink', 'ring-offset-2');
+          btn.classList.remove('border-ink/40');
+        } else {
+          btn.classList.remove('border-ink', 'ring-2', 'ring-ink', 'ring-offset-2');
+          btn.classList.add('border-ink/40');
+        }
+      });
+      updateLivePreview();
+    }
+
+    function selectFormSticker(sticker) {
+      selectedFormSticker = sticker;
+      document.querySelectorAll('.sticker-choice-btn').forEach((btn) => {
+        const key = btn.getAttribute('data-sticker');
+        if (key === sticker) {
+          btn.className = 'sticker-choice-btn w-10 h-10 rounded-xl border-2 border-ink bg-pink-100 scale-105 text-lg flex items-center justify-center transition';
+        } else {
+          btn.className = 'sticker-choice-btn w-10 h-10 rounded-xl border-2 border-ink/25 bg-white hover:bg-pink-50 text-lg flex items-center justify-center transition';
+        }
+      });
+      updateLivePreview();
+    }
+
+    function selectFormFont(font) {
+      selectedFormFont = font;
+      const gaeguBtn = document.getElementById('font-btn-gaegu');
+      const juaBtn = document.getElementById('font-btn-jua');
+      if (font === 'gaegu') {
+        gaeguBtn.className = 'px-3.5 py-1.5 rounded-xl border-2 border-ink bg-ink text-white text-sm font-gaegu font-bold transition';
+        juaBtn.className = 'px-3.5 py-1.5 rounded-xl border-2 border-ink/30 bg-white text-ink text-sm font-jua transition';
+      } else {
+        gaeguBtn.className = 'px-3.5 py-1.5 rounded-xl border-2 border-ink/30 bg-white text-ink text-sm font-gaegu font-bold transition';
+        juaBtn.className = 'px-3.5 py-1.5 rounded-xl border-2 border-ink bg-ink text-white text-sm font-jua transition';
+      }
+      updateLivePreview();
+    }
+
+    function updateLivePreview() {
+      const card = document.getElementById('live-preview-card');
+      const stickerEl = document.getElementById('preview-sticker');
+      const msgEl = document.getElementById('preview-message');
+      const authorEl = document.getElementById('preview-author');
+      const charCountEl = document.getElementById('char-count');
+      const authorVal = document.getElementById('author-input')?.value || '';
+      const msgVal = document.getElementById('message-input')?.value || '';
+
+      if (!card || !stickerEl || !msgEl || !authorEl) return;
+
+      Object.values(COLOR_MAP).forEach((cls) => card.classList.remove(cls));
+      card.classList.add(COLOR_MAP[selectedFormColor] || 'bg-noteLemon');
+
+      stickerEl.innerHTML = renderStickerHtml(selectedFormSticker, 'w-9 h-9');
+      msgEl.textContent = msgVal.trim() ? msgVal : 'LOL_SMASH 선수 응원해요!! ✨';
+      msgEl.className = `min-h-[64px] leading-snug break-words whitespace-pre-wrap text-ink ${
+        selectedFormFont === 'jua' ? 'font-jua text-base' : 'font-gaegu font-bold text-lg'
+      }`;
+      authorEl.textContent = `From. ${authorVal.trim() || '익명의 팬'}`;
+      if (charCountEl) charCountEl.textContent = String(msgVal.length);
+
+      const warningEl = document.getElementById('profanity-warning');
+      if (warningEl && (hasProfanity(authorVal) || hasProfanity(msgVal))) {
+        warningEl.classList.remove('hidden');
+      } else if (warningEl) {
+        warningEl.classList.add('hidden');
+      }
+    }
+
+    async function submitNote(event) {
+      event.preventDefault();
+      const authorInput = document.getElementById('author-input');
+      const messageInput = document.getElementById('message-input');
+      const submitBtn = document.getElementById('submit-note-btn');
+
+      const author = (authorInput?.value || '').trim() || '익명의 팬';
+      const message = (messageInput?.value || '').trim();
+
+      if (!message) {
+        showToast('응원 메시지를 입력해 주세요!');
+        return;
+      }
+
+      if (hasProfanity(author) || hasProfanity(message)) {
+        document.getElementById('profanity-warning')?.classList.remove('hidden');
+        showToast('⚠️ 부적절한 표현이 포함되어 있어요.');
+        return;
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = '접수 중...';
+      }
+
+      try {
+        if (useFirestore && db) {
+          await addDoc(collection(db, 'postits'), {
+            author,
+            message,
+            color: selectedFormColor,
+            sticker: selectedFormSticker,
+            font: selectedFormFont,
+            likes: 0,
+            status: 'pending',
+            createdAt: serverTimestamp(),
+          });
+        } else {
+          const newNote = {
+            id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            author,
+            message,
+            color: selectedFormColor,
+            sticker: selectedFormSticker,
+            font: selectedFormFont,
+            likes: 0,
+            status: 'pending',
+            createdAt: Date.now(),
+          };
+          allNotes.unshift(newNote);
+          saveLocalNotes(allNotes);
+          renderAll();
+        }
+
+        closeWriteModal();
+        showToast('💌 응원이 접수되었습니다! 관리자 확인 후 보드에 게시됩니다.');
+      } catch {
+        showToast('등록 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = '💌 응원 접수하기';
+        }
+      }
+    }
+
+    // =========================================================
+    // 7. 하트(좋아요) & 크게 보기 모달
+    // =========================================================
+    async function toggleLike(noteId, btnEl) {
+      const likedSet = getLikedSet();
+      if (likedSet.has(noteId)) {
+        showToast('이미 하트를 누른 포스트잇이에요 💖');
+        return;
+      }
+
+      likedSet.add(noteId);
+      saveLikedSet(likedSet);
+
+      if (btnEl) {
+        const icon = btnEl.querySelector('.heart-icon');
+        if (icon) {
+          icon.classList.remove('animate-heart-pop');
+          void icon.offsetWidth;
+          icon.classList.add('animate-heart-pop');
+        }
+      }
+
+      try {
+        if (useFirestore && db) {
+          await updateDoc(doc(db, 'postits', noteId), {
+            likes: increment(1),
+          });
+        } else {
+          const target = allNotes.find((n) => n.id === noteId);
+          if (target) {
+            target.likes = (target.likes || 0) + 1;
+            saveLocalNotes(allNotes);
+            renderAll();
+          }
+        }
+      } catch {
+        // 무시
+      }
+    }
+
+    function openDetailModal(noteId) {
+      const note = allNotes.find((n) => n.id === noteId);
+      if (!note) return;
+
+      activeDetailNoteId = noteId;
+      const card = document.getElementById('detail-card');
+      Object.values(COLOR_MAP).forEach((cls) => card.classList.remove(cls));
+      card.classList.add(COLOR_MAP[note.color] || 'bg-noteLemon');
+
+      document.getElementById('detail-sticker').innerHTML = renderStickerHtml(note.sticker || '✨', 'w-11 h-11');
+      document.getElementById('detail-time').textContent = formatRelativeTime(note.createdAt);
+
+      const msgEl = document.getElementById('detail-message');
+      msgEl.textContent = note.message || '';
+      msgEl.className = `leading-relaxed break-words whitespace-pre-wrap text-ink min-h-[90px] ${
+        note.font === 'jua' ? 'font-jua text-lg' : 'font-gaegu font-bold text-2xl'
+      }`;
+
+      document.getElementById('detail-author').textContent = `From. ${note.author || '익명의 팬'}`;
+      document.getElementById('detail-likes-count').textContent = String(note.likes || 0);
+      document.getElementById('detail-modal')?.classList.remove('hidden');
+    }
+
+    function closeDetailModal() {
+      activeDetailNoteId = null;
+      document.getElementById('detail-modal')?.classList.add('hidden');
+    }
+
+    function likeFromDetail() {
+      if (!activeDetailNoteId) return;
+      toggleLike(activeDetailNoteId, document.getElementById('detail-like-btn'));
+    }
+
+    function copyDetailMessage() {
+      const note = allNotes.find((n) => n.id === activeDetailNoteId);
+      if (!note) return;
+      const textToCopy = `${note.message}\n- From. ${note.author || '익명의 팬'} (LOL_SMASH 응원 보드)`;
+
+      try {
+        const temp = document.createElement('textarea');
+        temp.value = textToCopy;
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        showToast('📋 응원 문구가 복사되었어요!');
+      } catch {
+        showToast('복사에 실패했어요.');
+      }
+    }
+
+    // =========================================================
+    // 8. 관리자 모드 & 승인 대기함 기능
+    // =========================================================
+    function openAdminLoginModal() {
+      if (isAdmin) {
+        openQueueModal();
+        return;
+      }
+      const input = document.getElementById('admin-pin-input');
+      if (input) input.value = '';
+      document.getElementById('admin-login-error')?.classList.add('hidden');
+      document.getElementById('admin-login-modal')?.classList.remove('hidden');
+      input?.focus();
+    }
+
+    function closeAdminLoginModal() {
+      document.getElementById('admin-login-modal')?.classList.add('hidden');
+    }
+
+    function handleAdminLogin(event) {
+      event.preventDefault();
+      const pin = document.getElementById('admin-pin-input')?.value || '';
+      if (pin !== ADMIN_PIN) {
+        document.getElementById('admin-login-error')?.classList.remove('hidden');
+        return;
+      }
+
+      isAdmin = true;
+      closeAdminLoginModal();
+      document.getElementById('admin-toolbar')?.classList.remove('hidden');
+      const toggleBtn = document.getElementById('admin-toggle-btn');
+      if (toggleBtn) toggleBtn.innerHTML = '<span>📥 대기함 열기</span>';
+      renderAll();
+      showToast('🔓 관리자 모드로 로그인했습니다.');
+    }
+
+    function logoutAdmin() {
+      isAdmin = false;
+      closeQueueModal();
+      document.getElementById('admin-toolbar')?.classList.add('hidden');
+      const toggleBtn = document.getElementById('admin-toggle-btn');
+      if (toggleBtn) toggleBtn.innerHTML = '<span>🔐 관리자</span>';
+      renderAll();
+      showToast('관리자 모드에서 로그아웃했습니다.');
+    }
+
+    function openQueueModal() {
+      if (!isAdmin) return;
+      renderQueueModal();
+      document.getElementById('queue-modal')?.classList.remove('hidden');
+    }
+
+    function closeQueueModal() {
+      document.getElementById('queue-modal')?.classList.add('hidden');
+    }
+
+    async function approveNote(noteId) {
+      if (!isAdmin) return;
+      try {
+        if (useFirestore && db) {
+          await updateDoc(doc(db, 'postits', noteId), { status: 'approved' });
+        } else {
+          const target = allNotes.find((n) => n.id === noteId);
+          if (target) {
+            target.status = 'approved';
+            saveLocalNotes(allNotes);
+            renderAll();
+          }
+        }
+        showToast('✅ 포스트잇이 승인되어 보드에 공개되었습니다!');
+      } catch {
+        showToast('승인 처리 중 오류가 발생했습니다.');
+      }
+    }
+
+    async function approveAllPending() {
+      if (!isAdmin) return;
+      const pending = allNotes.filter((n) => n.status === 'pending');
+      if (pending.length === 0) {
+        showToast('승인 대기 중인 포스트잇이 없어요.');
+        return;
+      }
+
+      try {
+        if (useFirestore && db) {
+          await Promise.all(
+            pending.map((n) => updateDoc(doc(db, 'postits', n.id), { status: 'approved' }))
+          );
+        } else {
+          pending.forEach((n) => {
+            n.status = 'approved';
+          });
+          saveLocalNotes(allNotes);
+          renderAll();
+        }
+        showToast(`✅ 대기 중이던 ${pending.length}개의 포스트잇을 모두 승인했어요!`);
+      } catch {
+        showToast('일괄 승인 중 오류가 발생했습니다.');
+      }
+    }
+
+    async function moveNoteToPending(noteId) {
+      if (!isAdmin) return;
+      try {
+        if (useFirestore && db) {
+          await updateDoc(doc(db, 'postits', noteId), { status: 'pending' });
+        } else {
+          const target = allNotes.find((n) => n.id === noteId);
+          if (target) {
+            target.status = 'pending';
+            saveLocalNotes(allNotes);
+            renderAll();
+          }
+        }
+        showToast('🙈 포스트잇을 승인 대기함으로 숨겼습니다.');
+      } catch {
+        showToast('숨기기 처리 중 오류가 발생했습니다.');
+      }
+    }
+
+    function openDeleteModal(noteId) {
+      if (!isAdmin) return;
+      pendingDeleteNoteId = noteId;
+      document.getElementById('delete-modal')?.classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteNoteId = null;
+      document.getElementById('delete-modal')?.classList.add('hidden');
+    }
+
+    async function confirmDeleteNote() {
+      if (!isAdmin || !pendingDeleteNoteId) return;
+      const targetId = pendingDeleteNoteId;
+      closeDeleteModal();
+
+      try {
+        if (useFirestore && db) {
+          await deleteDoc(doc(db, 'postits', targetId));
+        } else {
+          allNotes = allNotes.filter((n) => n.id !== targetId);
+          saveLocalNotes(allNotes);
+          renderAll();
+        }
+        showToast('🗑️ 포스트잇이 삭제되었습니다.');
+      } catch {
+        showToast('삭제 중 오류가 발생했습니다.');
+      }
+    }
+
+    // =========================================================
+    // 9. 사용자 이미지 업로드 (미리보기용)
+    // =========================================================
+    function handleCustomBannerUpload(event) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = document.getElementById('banner-img');
+        const fallbackSvg = document.getElementById('banner-svg-fallback');
+        if (img && e.target?.result) {
+          img.src = e.target.result;
+          img.classList.remove('hidden');
+          fallbackSvg?.classList.add('hidden');
+          showToast('🖼️ 내 그림이 배너에 적용되었어요!');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // =========================================================
+    // 10. 전역 이벤트 바인딩 및 시작
+    // =========================================================
+    Object.assign(window, {
+      setColorFilter,
+      renderBoard,
+      openWriteModal,
+      closeWriteModal,
+      selectFormColor,
+      selectFormSticker,
+      selectFormFont,
+      updateLivePreview,
+      submitNote,
+      toggleLike,
+      openDetailModal,
+      closeDetailModal,
+      likeFromDetail,
+      copyDetailMessage,
+      openAdminLoginModal,
+      closeAdminLoginModal,
+      handleAdminLogin,
+      logoutAdmin,
+      openQueueModal,
+      closeQueueModal,
+      approveNote,
+      approveAllPending,
+      moveNoteToPending,
+      openDeleteModal,
+      closeDeleteModal,
+      confirmDeleteNote,
+      handleCustomBannerUpload,
+    });
+
+    // ESC 키로 열려있는 모달 닫기
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeWriteModal();
+        closeDetailModal();
+        closeAdminLoginModal();
+        closeQueueModal();
+        closeDeleteModal();
+      }
+    });
+
+    // 초기화 실행
+    initStickerChoices();
+    initDatabase();
+
+    // 배너 이미지 로드 상태 안전 체크
+    const bannerImg = document.getElementById('banner-img');
+    if (bannerImg && bannerImg.complete && bannerImg.naturalWidth === 0) {
+      window.handleBannerFallback();
+    }
+  </script>
+</body>
+</html>
